@@ -30,6 +30,7 @@ perl-rename
 python
 python-pip
 readline
+rex
 sqlite
 starship
 stow

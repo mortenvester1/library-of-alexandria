@@ -95,15 +95,25 @@ fi
 # CachyOS package setup
 if [[ "${OS}" == "CachyOS" ]]
 then
+  # third-party repos: copied (not stowed) so root-read config isn't user-writable
+  REX_KEY_FPR="E28636AC71905C6DDE40C1EDFAA6B80F641307A7"
+  REX_KEY="$(mktemp)"
+  REX_GNUPGHOME="$(mktemp -d)"
+  curl -fsSL -o "${REX_KEY}" https://pkgs.superlogical.com/rex/keys/rex.asc
+  REX_KEY_GOT="$(gpg --homedir "${REX_GNUPGHOME}" --show-keys --with-colons "${REX_KEY}" 2>/dev/null | awk -F: '$1 == "fpr" { print $10; exit }')"
+  rm -rf "${REX_GNUPGHOME}"
+  [[ "${REX_KEY_GOT}" == "${REX_KEY_FPR}" ]] || error "rex signing key fingerprint mismatch: got '${REX_KEY_GOT}'"
+  sudo pacman-key --init
+  sudo pacman-key --add "${REX_KEY}"
+  sudo pacman-key --lsign-key "${REX_KEY_FPR}"
+  rm -f "${REX_KEY}"
+  sudo install -Dm644 "${REPO_DEST}/pkgs/pacman/repos/rex.conf" /etc/pacman.d/rex.conf
+  grep -qxF "Include = /etc/pacman.d/rex.conf" /etc/pacman.conf \
+    || echo "Include = /etc/pacman.d/rex.conf" | sudo tee -a /etc/pacman.conf > /dev/null
+
   sudo pacman -Syu --noconfirm
   xargs sudo pacman -S --needed --noconfirm < ${REPO_DEST}/pkgs/pacman/pkgs.txt
   xargs paru -S --needed --noconfirm < ${REPO_DEST}/pkgs/aur/pkgs.txt
-
-  # rex ships outside any repo; resolve the current snapshot filename from its pacman db
-  REX_URL="https://pkgs.superlogical.com/rex/arch/snapshot/x86_64"
-  REX_PKG="$(curl -fsSL "${REX_URL}/rex.db" | tar -xzOf - --wildcards '*/desc' | awk '/^%FILENAME%$/{getline; print; exit}')"
-  [[ -n "${REX_PKG}" ]] || error "could not resolve rex package from ${REX_URL}/rex.db"
-  sudo pacman -U --needed --noconfirm "${REX_URL}/${REX_PKG}"
 
   # local additions
   if [[ -s "${REPO_DEST}/pkgs/pacman/pkgs.local.txt" ]]
