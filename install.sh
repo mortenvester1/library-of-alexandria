@@ -99,6 +99,12 @@ then
   xargs sudo pacman -S --needed --noconfirm < ${REPO_DEST}/pkgs/pacman/pkgs.txt
   xargs paru -S --needed --noconfirm < ${REPO_DEST}/pkgs/aur/pkgs.txt
 
+  # rex ships outside any repo; resolve the current snapshot filename from its pacman db
+  REX_URL="https://pkgs.superlogical.com/rex/arch/snapshot/x86_64"
+  REX_PKG="$(curl -fsSL "${REX_URL}/rex.db" | tar -xzOf - --wildcards '*/desc' | awk '/^%FILENAME%$/{getline; print; exit}')"
+  [[ -n "${REX_PKG}" ]] || error "could not resolve rex package from ${REX_URL}/rex.db"
+  sudo pacman -U --needed --noconfirm "${REX_URL}/${REX_PKG}"
+
   # local additions
   if [[ -s "${REPO_DEST}/pkgs/pacman/pkgs.local.txt" ]]
   then
