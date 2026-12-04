@@ -29,6 +29,9 @@ services:
       - /dev/kmsg
     extra_hosts:
       - "monitoring-host:${MONITORING_HOST_IP:?set MONITORING_HOST_IP}"
+    networks:
+      default: {}
+      monitoring: {}
     restart: unless-stopped
 
   gpu-exporter:
@@ -48,6 +51,12 @@ services:
     ports:
       - "127.0.0.1:5000:5000"
     restart: unless-stopped
+
+networks:
+  # Created outside this stack (docker network create monitoring); apps that
+  # expose metrics join it so Alloy can scrape them by container name.
+  monitoring:
+    external: true
 
 volumes:
   alloy-data:

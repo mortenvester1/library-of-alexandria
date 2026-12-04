@@ -58,6 +58,35 @@ prometheus.scrape "gpu" {
   metrics_path    = "/metrics"
 }
 
+// The llama-server router serves /metrics per model. autoload=false stops a
+// scrape from loading a model; an unloaded model's target reports up=0.
+discovery.relabel "llama" {
+  targets = [
+    {__address__ = "llama-server:8090", __param_model = "inkling-2-mini-iq4", model = "inkling-2-mini-iq4"},
+    {__address__ = "llama-server:8090", __param_model = "inkling-2-mini-iq3", model = "inkling-2-mini-iq3"},
+    {__address__ = "llama-server:8090", __param_model = "qwen4-35b-a3b", model = "qwen4-35b-a3b"},
+    {__address__ = "llama-server:8090", __param_model = "ternary-bonsai-2.5-27b", model = "ternary-bonsai-2.5-27b"},
+  ]
+
+  rule {
+    target_label = "job"
+    replacement  = "integrations/llama-cpp"
+  }
+
+  rule {
+    target_label = "instance"
+    replacement  = constants.hostname
+  }
+}
+
+prometheus.scrape "llama" {
+  targets         = discovery.relabel.llama.output
+  forward_to      = [prometheus.remote_write.monitoring.receiver]
+  scrape_interval = "10s"
+  metrics_path    = "/metrics"
+  params          = {"autoload" = ["false"]}
+}
+
 // ###############################
 // #### Logging Configuration ####
 // ###############################
