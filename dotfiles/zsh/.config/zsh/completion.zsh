@@ -15,7 +15,7 @@ if [ ! -f "${ZSH_COMPLETIONS_DIR}/_docker" ] || [ "${ZSH_COMPLETIONS_DIR}/_docke
 fi
 
 if [ ! -f "${ZSH_COMPLETIONS_DIR}/_opencode" ] || [ "${ZSH_COMPLETIONS_DIR}/_opencode" -ot "$(which opencode)" ]; then
-  opencode completion zsh > "${ZSH_COMPLETIONS_DIR}/_opencode"
+  opencode service --completions zsh > "${ZSH_COMPLETIONS_DIR}/_opencode"
 fi
 
 if [ ! -f "${ZSH_COMPLETIONS_DIR}/_skillshare" ] || [ "${ZSH_COMPLETIONS_DIR}/_skillshare" -ot "$(which skillshare)" ]; then

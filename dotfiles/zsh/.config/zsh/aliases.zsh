@@ -53,6 +53,10 @@ codex() {
   fi
 }
 
+opencode-restart() {
+  OPENCODE_CONFIG_CONTENT="$(cat ${XDG_CONFIG_HOME}/opencode/opencode.local.json)" opencode service restart
+}
+
 # use gnu ls instad
 alias activate-venv="source .venv/bin/activate"
 
@@ -123,12 +127,6 @@ k9s-toogle-readonly() {
 zsh-completion-reset() {
   [ -s "${ZSH_COMPDUMP}" ] && rm ${ZSH_COMPDUMP}
 }
-
-# Jetson
-jetson-toggle-desktop-gui() {
-  sudo systemctl set-default multi-user.target
-  sudo reboot
-};
 
 # skillshare - init project-level skills (.skillshare/skills -> .claude/skills + .agents/skills) and sync
 skillshare-init-project() {

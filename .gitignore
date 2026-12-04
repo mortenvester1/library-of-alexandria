@@ -17,6 +17,7 @@ dotfiles/git/.config/git/.gitlocal
 dotfiles/omp/.config/omp/agent/mcp.json
 dotfiles/omp/.config/omp/agent/config.yml.lock
 dotfiles/omp/.config/omp/agent/config.local.yml
+dotfiles/omp/.config/omp/agent/models.yml
 dotfiles/opencode/.config/opencode/opencode.local.json
 dotfiles/codex/.codex/local.config.toml
 dotfiles/zsh/.config/zsh/*.local
