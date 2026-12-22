@@ -1,4 +1,5 @@
 caffeine-ng
+mole-cli-bin
 opencode
 seafile-client
 skillshare-bin
